@@ -48,7 +48,7 @@ def from_file(filepath: str):
             rgb = [int(col) for col in rgbvecs[i*3:i*3+3]]
             x = pixel_index % width 
             y = pixel_index // height 
-            ppmimg.insert_pixel(Color(rgb[0], rgb[1], rgb[2]), Pair(x, y))
+            ppmimg.write_color(Color(rgb[0], rgb[1], rgb[2]), Pair(x, y))
             pixel_index += 1 
     
     return ppmimg
@@ -103,18 +103,23 @@ class PPMImage:
             self._file.write(f"{' '.join([str(rgb) for rgb in row])}\n")
 
     
-    def insert_pixel(self, rgb: Color, xy: Pair):
+    def write_color(self, rgb: Color, xy: Pair):
         self._pixel_grid[xy.x()][xy.y()] = rgb
             
 
     def insert_comment(self, comment: str):
         self._comments.append('# '+comment)
-
+    
+    def save_image(self):
+        self._open_ppm_file()
+        self._append_header()
+        self._append_pixel_grid()
+        self._close_ppm_file()
     
     def generate_rgb_gradient(self):
         def generator():
             for (x, y) in product(range(min(self._width, self._height)), repeat=2):
-                self.insert_pixel(Color(x, 0, y), Pair(x, y))
+                self.write_color(Color(x, 0, y), Pair(x, y))
             self._append_pixel_grid()
         
         self._write_ppm_file(generator)
